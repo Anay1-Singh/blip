@@ -1,0 +1,30 @@
+{
+  "redis_version": "8.12.0",
+  "machine": "Windows 11 Pro, Intel Core i3-1115G4, 8 GB RAM, Redis loopback",
+  "runs": [
+    {
+      "target_events_per_second": null,
+      "producer_events_per_second": 2803.9,
+      "consumer_scores_per_second": 1450.1,
+      "latency_p50_ms": 2514.354,
+      "latency_p95_ms": 3264.19,
+      "latency_p99_ms": 3343.617
+    },
+    {
+      "target_events_per_second": 1000,
+      "producer_events_per_second": 1005.2,
+      "consumer_scores_per_second": 1005.0,
+      "latency_p50_ms": 1.564,
+      "latency_p95_ms": 6.169,
+      "latency_p99_ms": 59.031
+    },
+    {
+      "target_events_per_second": 100,
+      "producer_events_per_second": 100.0,
+      "consumer_scores_per_second": 100.0,
+      "latency_p50_ms": 1.269,
+      "latency_p95_ms": 1.465,
+      "latency_p99_ms": 1.69
+    }
+  ]
+}

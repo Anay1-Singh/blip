@@ -1,0 +1,99 @@
+x-python: &python
+  image: blip-python:milestone-7
+  build:
+    context: .
+    dockerfile: docker/python.Dockerfile
+  init: true
+  environment:
+    BLIP_REDIS_URL: redis://redis:6379/0
+  depends_on:
+    redis:
+      condition: service_healthy
+
+services:
+  redis:
+    image: redis:8.12.0-alpine
+    user: redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--protected-mode", "no"]
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      start_period: 10s
+      retries: 3
+
+  api:
+    <<: *python
+    ports:
+      - "127.0.0.1:${BLIP_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "/opt/blip/healthcheck.py", "api"]
+      interval: 2s
+      timeout: 3s
+      start_period: 20s
+      retries: 3
+
+  consumer:
+    <<: *python
+    command:
+      - -m
+      - streaming.consumer
+      - --redis-url
+      - redis://redis:6379/0
+      - --checkpoint
+      - /opt/blip/artifacts/run-15.pt
+      - --sha256
+      - 6df9bc5c6eff796dc710dfc786276e1ac86697bdd734781d67b89f65f52c8266
+      - --drift-profile
+      - /opt/blip/artifacts/drift-profile.npz
+    stop_signal: SIGINT
+    healthcheck:
+      test: ["CMD", "python", "/opt/blip/healthcheck.py", "consumer"]
+      interval: 2s
+      timeout: 3s
+      start_period: 25s
+      retries: 3
+
+  dashboard:
+    image: blip-dashboard:milestone-7
+    build:
+      context: .
+      dockerfile: docker/dashboard.Dockerfile
+      args:
+        BLIP_API_BASE_URL: ${BLIP_API_BASE_URL:-http://api:8000}
+    environment:
+      BLIP_API_BASE_URL: ${BLIP_API_BASE_URL:-http://api:8000}
+    ports:
+      - "127.0.0.1:${BLIP_DASHBOARD_PORT:-5173}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+      consumer:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 2s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+  python-tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: tests
+    environment:
+      BLIP_TEST_REDIS_URL: redis://redis:6379/15
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  dashboard-tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: docker/dashboard.Dockerfile
+      target: tests

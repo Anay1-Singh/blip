@@ -1,0 +1,92 @@
+{
+  "checkpoint": "run-15",
+  "test_events": 1956,
+  "test_split_scored_once_per_operating_point": true,
+  "p99": {
+    "threshold": 0.978488088,
+    "metrics": {
+      "overall": {
+        "precision": 0.3731,
+        "recall": 0.8621,
+        "f1": 0.5208,
+        "roc_auc": 0.979
+      },
+      "spike": {
+        "precision": 0.2759,
+        "recall": 1.0,
+        "f1": 0.4324,
+        "roc_auc": 1.0
+      },
+      "correlation_break": {
+        "precision": 0.1765,
+        "recall": 0.6923,
+        "f1": 0.2812,
+        "roc_auc": 0.9531
+      },
+      "level_shift": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "roc_auc": null
+      }
+    }
+  },
+  "precision_70": {
+    "threshold": 1.171487689,
+    "metrics": {
+      "overall": {
+        "precision": 0.4706,
+        "recall": 0.8276,
+        "f1": 0.6,
+        "roc_auc": 0.979
+      },
+      "spike": {
+        "precision": 0.3721,
+        "recall": 1.0,
+        "f1": 0.5424,
+        "roc_auc": 1.0
+      },
+      "correlation_break": {
+        "precision": 0.2286,
+        "recall": 0.6154,
+        "f1": 0.3333,
+        "roc_auc": 0.9531
+      },
+      "level_shift": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "roc_auc": null
+      }
+    }
+  },
+  "z_score": {
+    "threshold": 3.0,
+    "metrics": {
+      "overall": {
+        "precision": 0.8462,
+        "recall": 0.7586,
+        "f1": 0.8,
+        "roc_auc": 0.9747
+      },
+      "spike": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "roc_auc": 1.0
+      },
+      "correlation_break": {
+        "precision": 0.6,
+        "recall": 0.4615,
+        "f1": 0.5217,
+        "roc_auc": 0.9435
+      },
+      "level_shift": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "roc_auc": null
+      }
+    }
+  }
+}

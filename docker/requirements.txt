@@ -1,0 +1,8 @@
+# Direct runtime versions from the environment used to verify Milestones 1–6.
+numpy==2.4.6
+pandas==3.1.2
+redis==8.2.0
+scipy==1.17.1
+fastapi==0.165.0
+pydantic==2.14.4
+uvicorn==0.55.0

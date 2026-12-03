@@ -1,0 +1,4 @@
+* text=auto eol=lf
+docker/*.sh text eol=lf
+docker/artifacts/*.pt binary
+docker/artifacts/*.npz binary
