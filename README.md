@@ -1,5 +1,61 @@
 # Blip
 
+Blip is a real-time anomaly and drift monitor for simulated event streams.
+A frozen PyTorch predictor scores each event from its recent history. A Redis
+Streams consumer runs the predictor and drift checks, FastAPI serves the
+live and saved results, and a React dashboard shows scores and alerts.
+
+## Run the demo
+
+With Docker and Compose installed, run this from the repository root.
+
+```sh
+docker compose up --build -d --wait
+```
+
+Open the [dashboard](http://127.0.0.1:5173/) and click **Start**. The saved
+evaluation and benchmark tables load before the stream begins. Use **Stop**
+to end the run and `docker compose down` to shut down the stack.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[React dashboard] <-->|HTTP| API[FastAPI]
+    API -->|Start or stop| Producer[Simulator producer]
+    Producer -->|Events| Input[Redis input stream]
+    Input --> Consumer[PyTorch scorer and KS drift checks]
+    Consumer --> Output[Redis scores and drift state]
+    Output --> API
+    Output -. Drift alarm .-> Gate[Optional retraining gate]
+```
+
+## Headline results
+
+| Measurement | Result |
+| --- | --- |
+| Overall test F1 | Autoencoder p99 **0.5208**, autoencoder precision-70 **0.6000**, z-score baseline **0.8000** |
+| Correlation-break ROC-AUC | Autoencoder **0.9531**, z-score baseline **0.9435** |
+| Drift replay | **66 events** median delay and **zero false alarms** across three no-shift controls |
+| Streaming at a 1,000 events/s target | **1,005 scores/s** and **6.169 ms p95** detection latency on a Windows laptop with Redis on loopback |
+| Container verification | **45 Python tests** and **8 dashboard tests** passed |
+
+The anomaly figures use the same 1,956 held-out events. See the
+[saved evaluation](api/data/evaluation.json),
+[saved benchmarks](api/data/benchmarks.json), and
+[Docker measurements](#measured-startup) for the full results and setup.
+
+## Demo and screenshots
+
+[Watch the 46-second demo](docs/demo/blip-demo.webm?raw=true) to see Compose
+start the stack, the producer stream events, and alerts appear in the chart.
+
+![Blip dashboard showing live scores, drift status, producer controls, evaluation, and benchmarks](docs/screenshots/dashboard-overview.png)
+
+[View the live alert chart in detail](docs/screenshots/live-alerts.png).
+
+## Development and experiment notes
+
 Milestone 1 generates a labeled time series and evaluates a rolling z-score baseline.
 
 ## Run the simulator and baseline
